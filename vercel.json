@@ -1,0 +1,33 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/pranimi",
+      "destination": "/pranimi.html"
+    },
+    {
+      "source": "/pastrimi",
+      "destination": "/pastrimi.html"
+    },
+    {
+      "source": "/gati",
+      "destination": "/gati.html"
+    },
+    {
+      "source": "/transporti",
+      "destination": "/transporti.html"
+    },
+    {
+      "source": "/marrje-sot",
+      "destination": "/marrje-sot.html"
+    },
+    {
+      "source": "/arka",
+      "destination": "/arka.html"
+    }
+  ]
+}

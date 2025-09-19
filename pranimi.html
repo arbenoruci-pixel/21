@@ -1,0 +1,145 @@
+
+<!doctype html>
+<html lang="sq">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PRANIMI — KOMPANIA JONI</title>
+  <link rel="stylesheet" href="./assets/styles.css">
+  <script defer src="./assets/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function(){
+      const d = Tepiha.loadDraft() || {
+        name:'', phone:'', price: '3.50',
+        pieces: Array(8).fill(''),
+        klienti_dha: ''
+      };
+
+      const nameEl = document.getElementById('name');
+      const phoneEl = document.getElementById('phone');
+      const priceEl = document.getElementById('price');
+      const gaveEl = document.getElementById('klienti_dha');
+      const pieceEls = [...document.querySelectorAll('.piece')];
+      const totalSqmEl = document.getElementById('total_sqm');
+      const totalPriceEl = document.getElementById('total_price');
+      const debtEl = document.getElementById('debt');
+
+      function update(){
+        d.name = nameEl.value;
+        d.phone = phoneEl.value;
+        d.price = priceEl.value;
+        d.klienti_dha = gaveEl.value;
+        d.pieces = pieceEls.map(i=>i.value);
+
+        const tot = Tepiha.calcTotals(d.pieces, d.price);
+        totalSqmEl.textContent = tot.totalSqm.toFixed(2) + ' m²';
+        totalPriceEl.textContent = tot.totalPrice.toFixed(2) + ' €';
+
+        const debt = Math.round((tot.totalPrice - Tepiha.parseNum(d.klienti_dha))*100)/100;
+        debtEl.textContent = (debt>=0?debt:0).toFixed(2) + ' €';
+
+        Tepiha.saveDraftAtomic(d);
+      }
+
+      // init values
+      nameEl.value = d.name;
+      phoneEl.value = d.phone;
+      priceEl.value = d.price;
+      gaveEl.value = d.klienti_dha;
+      pieceEls.forEach((el,idx)=>{ el.value = d.pieces[idx] || ''; });
+
+      document.querySelectorAll('input').forEach(el=>{
+        el.addEventListener('input', update);
+      });
+
+      // quick chips for m2
+      document.querySelectorAll('[data-chip]').forEach(ch=>{
+        ch.addEventListener('click', ()=>{
+          const v = ch.getAttribute('data-chip');
+          // fill next empty piece
+          const empty = pieceEls.find(el=>!el.value);
+          (empty || pieceEls[pieceEls.length-1]).value = v;
+          update();
+        });
+      });
+
+      // finalize: for static demo, clear draft & go back home
+      document.getElementById('save_finalize').addEventListener('click', function(){
+        Tepiha.clearDraft();
+        alert('U RUA PRANIMI (DEMO LOKAL)');
+        window.location.href = '/';
+      });
+
+      update();
+    });
+  </script>
+</head>
+<body>
+  <div class="container">
+    <header class="brand-header">
+      <div class="logo-wrap">
+        <h1>PRANIMI</h1>
+        <p class="tagline">KOMPANIA JONI — PËR PASTRIMIN E TEPIHAVE</p>
+      </div>
+      <a class="arka-pill" href="/arka">€ ARKA</a>
+    </header>
+
+    <section class="card stack">
+      <div class="grid-2">
+        <input id="name" class="input" placeholder="EMRI KLIENTIT">
+        <input id="phone" class="input" placeholder="TELEFONI">
+      </div>
+
+      <div class="section-title">COPË — FUT M² (1–8)</div>
+      <div class="grid-4">
+        <input class="input piece" placeholder="1.0">
+        <input class="input piece" placeholder="2.1">
+        <input class="input piece" placeholder="2.2">
+        <input class="input piece" placeholder="3.5">
+        <input class="input piece">
+        <input class="input piece">
+        <input class="input piece">
+        <input class="input piece">
+      </div>
+
+      <div class="section-title">CHIPS M² — SHTO SHPEJT</div>
+      <div class="chips">
+        <div class="chip" data-chip="1.0">1.0</div>
+        <div class="chip" data-chip="2.1">2.1</div>
+        <div class="chip" data-chip="2.2">2.2</div>
+        <div class="chip" data-chip="3.5">3.5</div>
+        <div class="chip" data-chip="3.7">3.7</div>
+        <div class="chip" data-chip="5.8">5.8</div>
+      </div>
+
+      <div class="grid-3">
+        <div class="badge">€ / m²</div>
+        <input id="price" class="input" value="3.50">
+        <div></div>
+      </div>
+
+      <div class="grid-3">
+        <div class="badge">KLIENTI DHA (€)</div>
+        <input id="klienti_dha" class="input" value="0">
+        <button id="save_finalize" class="btn btn-primary">RUAJ & KAL0</button>
+      </div>
+
+      <div class="kpi">
+        <div>TOTAL M² <span class="v" id="total_sqm">0.00 m²</span></div>
+        <div>TOTAL € <span class="v" id="total_price">0.00 €</span></div>
+        <div>BORXH € <span class="v" id="debt">0.00 €</span></div>
+      </div>
+
+      <div class="section-title">FOTO PER ÇDO RRESHT</div>
+      <div class="grid-4">
+        <div class="photo-tile"><label>📷 FOTO 1<input type="file" accept="image/*"></label></div>
+        <div class="photo-tile"><label>📷 FOTO 2<input type="file" accept="image/*"></label></div>
+        <div class="photo-tile"><label>📷 FOTO 3<input type="file" accept="image/*"></label></div>
+        <div class="photo-tile"><label>📷 FOTO 4<input type="file" accept="image/*"></label></div>
+      </div>
+    </section>
+
+    <div class="footer-space"></div>
+  </div>
+</body>
+</html>
